@@ -1,0 +1,2937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Weekly Training Check-In &amp; Feedback Form</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & BASE RESET (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg: #F7F8F6;
+      --surface: #FFFFFF;
+      --surface-soft: #F1F3F0;
+      --border: #E5E7EB;
+      --border-strong: #D1D5DB;
+      --ink: #182026;
+      --muted: #5B6670;
+      --primary: #0F766E;
+      --primary-dark: #0B5D56;
+      --primary-soft: #ECFDF5;
+      --primary-border: #A7F3D0;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+      --coral: #C2410C;
+      --coral-soft: #FFF7ED;
+      --coral-border: #FDBA74;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 1px 3px rgba(24, 32, 38, 0.05), 0 1px 2px rgba(24, 32, 38, 0.03);
+      --shadow-md: 0 12px 32px rgba(24, 32, 38, 0.12);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    p { margin: 0; }
+    button, input, textarea, select { font-family: inherit; }
+    button { cursor: pointer; }
+
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       STICKY HEADER & PROGRESS BAR
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(247, 248, 246, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .week-badge {
+      min-width: 44px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .saved-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .saved-dot::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .progress-pct {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.22);
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .btn-outline:hover { background: var(--surface-soft); }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary-dark);
+    }
+
+    .btn-soft:hover { background: #D1FAE5; }
+
+    .btn-danger-outline {
+      background: var(--surface);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .btn-danger-outline:hover { background: var(--danger-soft); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    /* =========================================================================
+       LAYOUT & CARDS
+       ========================================================================= */
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px 72px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (min-width: 640px) {
+      .card { padding: 28px 28px; }
+    }
+
+    .coach-note-banner {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .coach-note-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    @media (min-width: 640px) {
+      .hero-title { font-size: 28px; }
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 8px;
+      line-height: 1.6;
+    }
+
+    .section-head {
+      border-bottom: 1px solid var(--surface-soft);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .field-group { margin-bottom: 20px; }
+    .field-group:last-child { margin-bottom: 0; }
+
+    .field-divider {
+      border-top: 1px solid var(--surface-soft);
+      padding-top: 18px;
+      margin-top: 18px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .req { color: var(--coral); }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 78px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .row-3 { grid-template-columns: 1.4fr 0.8fr 1.2fr; }
+    }
+
+    /* Validation Banner */
+    .alert-banner {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    /* =========================================================================
+       7-DAY ATTENDANCE STRIP
+       ========================================================================= */
+    .attendance-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .counter-pill {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .calendar-grid { grid-template-columns: repeat(7, 1fr); }
+    }
+
+    .day-pill {
+      min-height: 70px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .day-pill.done {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .day-pill.missed {
+      background: var(--coral-soft);
+      border-color: var(--coral-border);
+      border-style: dashed;
+      color: var(--coral);
+    }
+
+    .day-pill.rest {
+      background: var(--surface-soft);
+      border-color: var(--border);
+      color: var(--muted);
+      cursor: default;
+    }
+
+    .day-pill-name { font-weight: 700; font-size: 13px; }
+    .day-pill-sub { font-size: 10px; opacity: 0.88; margin-top: 2px; line-height: 1.15; }
+    .day-pill-status { font-size: 10px; font-weight: 700; margin-top: 4px; }
+
+    .conditional-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--coral-soft);
+      border: 1px solid var(--coral-border);
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--coral-border);
+      background: #fff;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .chip-btn.active {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: #fff;
+    }
+
+    /* =========================================================================
+       OPTION GRIDS & SCALES
+       ========================================================================= */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+
+    @media (min-width: 560px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .choice-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+
+    .choice-btn:hover { background: var(--surface-soft); }
+    .choice-btn.active-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .choice-btn.active-amber { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .choice-btn.active-coral { background: var(--coral); border-color: var(--coral); color: #fff; }
+
+    .choice-card {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+
+    .choice-card-title { font-size: 13px; font-weight: 700; display: block; }
+    .choice-card-sub { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+
+    .choice-card.active-primary {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .choice-card.active-coral {
+      background: var(--coral-soft);
+      border-color: var(--coral);
+      box-shadow: inset 0 0 0 1px var(--coral);
+    }
+
+    .scale-anchors {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      gap: 6px;
+    }
+
+    .scale-anchors span:nth-child(2) { text-align: center; }
+    .scale-anchors span:nth-child(3) { text-align: right; }
+
+    /* =========================================================================
+       SECTION 3: DAY TABS & EXERCISE CARDS
+       ========================================================================= */
+    .day-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .day-tabs::-webkit-scrollbar { display: none; }
+
+    .day-tab {
+      flex: 0 0 auto;
+      min-width: 92px;
+      min-height: 64px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .day-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .day-tab-short { font-weight: 700; font-size: 13px; }
+    .day-tab-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      color: var(--muted);
+    }
+
+    .day-tab.active .day-tab-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .day-tab-badge.complete { background: var(--primary-soft); color: var(--primary-dark); }
+    .day-tab-badge.skipped { background: var(--coral-soft); color: var(--coral); }
+
+    .day-helper-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin: 12px 0 16px;
+    }
+
+    .ex-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ex-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ex-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ex-num {
+      background: var(--ink);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .ex-name { font-weight: 700; font-size: 15px; }
+
+    .ex-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge-muscle {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary-dark);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .badge-rx {
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .ex-sub-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .ex-load-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ex-load-input {
+      max-width: 190px;
+      min-height: 38px;
+      padding: 7px 11px;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .seg-3 { display: grid; grid-template-columns: 1fr; gap: 6px; }
+    .seg-2 { display: grid; grid-template-columns: 1fr; gap: 6px; }
+
+    @media (min-width: 500px) {
+      .seg-3 { grid-template-columns: repeat(3, 1fr); }
+      .seg-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .seg-btn.active-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .seg-btn.active-amber { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .seg-btn.active-coral { background: var(--coral); border-color: var(--coral); color: #fff; }
+
+    /* RPE Slider */
+    .rpe-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .rpe-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+
+    .rpe-light { background: var(--primary-soft); color: var(--primary-dark); border-color: var(--primary-border); }
+    .rpe-mod { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .rpe-hard { background: var(--coral-soft); color: var(--coral); border-color: var(--coral-border); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(24, 32, 38, 0.25);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(24, 32, 38, 0.25);
+      cursor: pointer;
+    }
+
+    .rpe-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+      padding: 0 4px;
+    }
+
+    .day-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--surface-soft);
+    }
+
+    .skipped-card {
+      padding: 28px 18px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-strong);
+      background: var(--bg);
+      text-align: center;
+    }
+
+    /* =========================================================================
+       SUMMARY VIEW, KPI GRID & COLLAPSIBLE TRIAGE
+       ========================================================================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--ink);
+    }
+
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .triage-card {
+      background: var(--surface);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .triage-toggle {
+      width: 100%;
+      min-height: 56px;
+      background: var(--primary-soft);
+      border: none;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      color: var(--ink);
+    }
+
+    .triage-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 1px solid var(--primary-border);
+    }
+
+    .flag-item {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .flag-item.danger { background: var(--danger-soft); border-color: var(--danger-border); }
+    .flag-item.warn { background: var(--amber-soft); border-color: var(--amber-border); }
+    .flag-item.ok { background: var(--primary-soft); border-color: var(--primary-border); }
+
+    .flag-title { font-size: 13px; font-weight: 700; }
+    .flag-desc { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .report-day-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .report-ex-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .report-ex-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    /* =========================================================================
+       MODALS (COACH EDITOR & PAST CHECK-INS HISTORY)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(24, 32, 38, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 700px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 10px 20px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      overflow-x: auto;
+    }
+
+    .modal-tab {
+      min-height: 40px;
+      padding: 8px 14px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+
+    .modal-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-foot {
+      padding: 14px 20px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .editor-ex-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .editor-ex-inputs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    @media (min-width: 540px) {
+      .editor-ex-inputs { grid-template-columns: 2fr 0.9fr 1.2fr; }
+    }
+
+    .editor-ex-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .history-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 92vw;
+    }
+
+    /* =========================================================================
+       PRINT STYLES
+       ========================================================================= */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .card, .kpi-card, .triage-card {
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .triage-body { display: flex !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="topbar no-print">
+    <div class="progress-track">
+      <div id="topProgressFill" class="progress-fill"></div>
+    </div>
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <div id="headerWeekBadge" class="week-badge">W1</div>
+        <div class="brand-text">
+          <div id="headerTitle" class="brand-title">Weekly Training Check-In</div>
+          <div class="brand-meta">
+            <span class="saved-dot">Auto-saved</span>
+            <span>•</span>
+            <span id="progressPercent" class="progress-pct">0% complete</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="openHistoryBtn" class="btn btn-sm btn-outline">Past Check-Ins</button>
+        <button type="button" id="openCoachBtn" class="btn btn-sm btn-soft">⚙ Coach Editor</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden no-print">
+    <span style="color:#6EE7B7;">✓</span>
+    <span id="toastMsg">Done</span>
+  </div>
+
+  <!-- ==================== MAIN CONTAINER ==================== -->
+  <main class="container">
+
+    <!-- ==================== CLIENT FORM VIEW ==================== -->
+    <div id="formView" class="stack">
+
+      <!-- Optional Weekly Coach Note Banner -->
+      <div id="coachNoteBanner" class="coach-note-banner hidden">
+        <div class="coach-note-label">Note from Your Coach</div>
+        <div id="coachNoteText"></div>
+      </div>
+
+      <!-- Hero Card -->
+      <section class="card">
+        <div id="heroSchedulePill" class="hero-pill">6 Training Days • Sunday Rest</div>
+        <h1 id="heroTitle" class="hero-title">Week 1 Training Check-In</h1>
+        <p id="heroSub" class="hero-sub">
+          Great work completing this week! Log your sessions below—your progress auto-saves per week on this device. There are <strong>no "right" answers</strong>; honest feedback helps dial in Week 2 for you.
+        </p>
+      </section>
+
+      <!-- Validation Alert -->
+      <div id="validationBanner" class="alert-banner hidden">
+        <strong>!</strong>
+        <div>
+          <div style="font-weight:700;">A few quick items needed</div>
+          <div id="validationText" style="margin-top:2px;"></div>
+        </div>
+      </div>
+
+      <form id="checkinForm" novalidate class="stack">
+
+        <!-- SECTION 1: Week & Session Consistency -->
+        <section class="card">
+          <div class="section-head">
+            <div class="section-kicker">Section 1 of 5</div>
+            <h2 class="section-title">Week &amp; Session Consistency</h2>
+          </div>
+
+          <div id="sec-identity" class="field-group row-3">
+            <div>
+              <label for="clientName" class="field-label">Your Name <span class="req">*</span></label>
+              <input type="text" id="clientName" class="input" placeholder="First name" />
+            </div>
+            <div>
+              <label for="weekNumberInput" class="field-label">Week # <span class="req">*</span></label>
+              <input type="number" id="weekNumberInput" class="input" min="1" max="52" value="1" />
+            </div>
+            <div>
+              <label for="weekLabelInput" class="field-label">Week Label / Date</label>
+              <input type="text" id="weekLabelInput" class="input" placeholder="e.g., Week of Dec 8" />
+            </div>
+          </div>
+
+          <div class="field-group field-divider">
+            <div class="attendance-head">
+              <label class="field-label" style="margin-bottom:0;">Which sessions did you complete this week?</label>
+              <span id="attendanceCountPill" class="counter-pill">6 / 6 Completed</span>
+            </div>
+            <p class="field-hint">Tap any training day to toggle Completed ✓ or Missed ✗. Missed days are automatically skipped in Section 3.</p>
+            <div id="attendanceStrip" class="calendar-grid"></div>
+
+            <div id="missedBox" class="conditional-box hidden">
+              <label class="field-label" style="font-size:12px; margin-bottom:8px;">What got in the way on your missed day(s)?</label>
+              <div id="missedChips" class="chip-wrap"></div>
+              <input type="text" id="missedNote" class="input" style="background:#fff; min-height:40px; font-size:13px;" placeholder="Optional quick note (no judgment—helps us adjust next week)..." />
+            </div>
+          </div>
+
+          <div id="sec-duration" class="field-group field-divider">
+            <label class="field-label">Average workout duration (warm-up to finish) <span class="req">*</span></label>
+            <div id="durationGrid" class="grid-4"></div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: Overall Effort, Energy & Gym Comfort -->
+        <section class="card">
+          <div class="section-head">
+            <div class="section-kicker">Section 2 of 5</div>
+            <h2 class="section-title">Overall Effort, Energy &amp; Gym Comfort</h2>
+          </div>
+
+          <div id="sec-difficulty" class="field-group">
+            <label class="field-label">Overall Workout Difficulty <span class="req">*</span></label>
+            <div id="scale-difficulty" class="grid-5"></div>
+            <div class="scale-anchors">
+              <span><strong>1:</strong> Too easy</span>
+              <span><strong>3:</strong> Challenging &amp; doable</span>
+              <span><strong>5:</strong> Exhausting</span>
+            </div>
+          </div>
+
+          <div id="sec-energy" class="field-group field-divider">
+            <label class="field-label">Post-Workout Energy <span class="req">*</span></label>
+            <div id="scale-energy" class="grid-5"></div>
+            <div class="scale-anchors">
+              <span><strong>1:</strong> Drained</span>
+              <span><strong>3:</strong> Normal tired</span>
+              <span><strong>5:</strong> Energized</span>
+            </div>
+          </div>
+
+          <div id="sec-confidence" class="field-group field-divider">
+            <label class="field-label">Comfort &amp; Confidence on the Gym Floor <span class="req">*</span></label>
+            <div id="scale-confidence" class="grid-5"></div>
+            <div class="scale-anchors">
+              <span><strong>1:</strong> Overwhelmed</span>
+              <span><strong>3:</strong> Getting there</span>
+              <span><strong>5:</strong> Confident</span>
+            </div>
+          </div>
+
+          <!-- Conditional: Shown only when Week > 1 -->
+          <div id="sec-vsLastWeek" class="field-group field-divider hidden">
+            <label class="field-label">Compared to Last Week <span class="req">*</span></label>
+            <div id="vsLastWeekGrid" class="grid-3"></div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: Day-by-Day Exercise Review -->
+        <section id="sec-exercises" class="card">
+          <div class="section-head">
+            <div class="section-kicker">Section 3 of 5</div>
+            <h2 class="section-title">Day-by-Day Exercise Review</h2>
+            <p class="field-hint" style="margin:4px 0 0;">Select each training day to rate your scheduled exercises and optionally log your weights.</p>
+          </div>
+
+          <div id="dayTabs" class="day-tabs"></div>
+
+          <div id="dayHelperBar" class="day-helper-bar">
+            <div>
+              <div id="activeDayName" style="font-weight:700; font-size:15px;">Monday</div>
+              <div id="activeDayFocus" style="font-size:12px; color:var(--muted);">Quads / Abs / Calves</div>
+            </div>
+            <button type="button" id="quickFillBtn" class="btn btn-sm btn-soft">
+              ✓ Quick-fill remaining as Hit All · Natural · RPE 6
+            </button>
+          </div>
+
+          <div id="exerciseList" class="stack"></div>
+
+          <div class="day-nav-footer">
+            <button type="button" id="prevDayBtn" class="btn btn-sm btn-outline">← Prev Day</button>
+            <span id="dayCounterText" style="font-size:12px; color:var(--muted); font-weight:600;">Day 1 of 6</span>
+            <button type="button" id="nextDayBtn" class="btn btn-sm btn-primary">Next Day →</button>
+          </div>
+        </section>
+
+        <!-- SECTION 4: Soreness, Joint Safety & Recovery -->
+        <section class="card">
+          <div class="section-head">
+            <div class="section-kicker">Section 4 of 5</div>
+            <h2 class="section-title">Soreness, Joint Safety &amp; Recovery</h2>
+          </div>
+
+          <div id="sec-soreness" class="field-group">
+            <label class="field-label">Muscle Soreness Level Between Sessions <span class="req">*</span></label>
+            <div id="sorenessGrid" class="grid-2"></div>
+          </div>
+
+          <div id="sec-jointPain" class="field-group field-divider">
+            <label class="field-label">Did you feel any sharp, pinching, or joint-specific pain (knees, lower back, shoulders, wrists)? <span class="req">*</span></label>
+            <div id="jointPainGrid" class="grid-2" style="max-width:320px;"></div>
+            <div id="jointPainBox" class="conditional-box hidden">
+              <label for="jointPainDetails" class="field-label" style="font-size:12px; margin-bottom:6px;">Which exercise and where did you feel it?</label>
+              <textarea id="jointPainDetails" class="textarea" style="background:#fff; min-height:64px;" placeholder="e.g., Tuesday Good Mornings — mild tightness in lower back..."></textarea>
+            </div>
+          </div>
+
+          <div id="sec-sleep" class="field-group field-divider">
+            <label class="field-label">Sleep &amp; Daily Stress Level This Week <span class="req">*</span></label>
+            <div id="sleepGrid" class="grid-3"></div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: Open Coaching Check-In -->
+        <section class="card">
+          <div class="section-head">
+            <div class="section-kicker">Section 5 of 5</div>
+            <h2 class="section-title">Open Coaching Check-In</h2>
+          </div>
+
+          <div class="field-group">
+            <label for="favExercise" class="field-label">Which exercise felt strongest or most enjoyable this week?</label>
+            <textarea id="favExercise" class="textarea" placeholder="e.g., Hip Thrusts and Dumbbell Bench Press felt super strong..."></textarea>
+          </div>
+
+          <div class="field-group">
+            <label for="awkExercise" class="field-label">Which exercise felt most confusing, awkward, or intimidating?</label>
+            <textarea id="awkExercise" class="textarea" placeholder="e.g., Bulgarian Split Squats balance or Single-Leg RDL..."></textarea>
+          </div>
+
+          <div class="field-group">
+            <label for="nextWeekRequests" id="nextWeekReqLabel" class="field-label">Any video form checks, cue reminders, or exercise swaps requested for Week 2?</label>
+            <textarea id="nextWeekRequests" class="textarea" placeholder="Let me know anything you'd like adjusted before next week..."></textarea>
+          </div>
+        </section>
+
+        <button type="submit" id="submitBtn" class="btn btn-primary" style="width:100%; min-height:52px; font-size:16px;">
+          Generate Week 1 Check-In Summary →
+        </button>
+      </form>
+    </div>
+
+    <!-- ==================== SUMMARY / REPORT VIEW ==================== -->
+    <div id="summaryView" class="stack hidden">
+      <section class="card" style="text-align:center;">
+        <div style="width:52px; height:52px; border-radius:16px; background:var(--primary-soft); color:var(--primary); font-size:24px; font-weight:800; display:flex; align-items:center; justify-content:center; margin:0 auto 12px;">
+          ✓
+        </div>
+        <h2 id="sumHeading" class="hero-title">Week 1 Complete!</h2>
+        <p class="hero-sub" style="max-width:520px; margin:8px auto 0;">
+          Your check-in has been saved to this device's history. Tap <strong>Copy WhatsApp Summary</strong> below to send it straight to your coach.
+        </p>
+
+        <div class="summary-actions no-print">
+          <button type="button" id="copyWhatsappBtn" class="btn btn-primary">
+            📋 Copy WhatsApp Summary
+          </button>
+          <button type="button" id="printBtn" class="btn btn-outline">
+            Print / Save PDF
+          </button>
+          <button type="button" id="startNextWeekBtn" class="btn btn-soft">
+            Start Week 2 →
+          </button>
+          <button type="button" id="editResponsesBtn" class="btn btn-ghost">
+            Edit Responses
+          </button>
+        </div>
+      </section>
+
+      <!-- KPI Grid -->
+      <div id="kpiGrid" class="kpi-grid"></div>
+
+      <!-- Collapsible Coach Triage (Collapsed by Default) -->
+      <section class="triage-card">
+        <button type="button" id="triageToggleBtn" class="triage-toggle" aria-expanded="false">
+          <div>
+            <div id="triageTitle" style="font-weight:700; font-size:15px;">Coach Triage &amp; Week 2 Action Plan</div>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">Tap to expand automated progression, technique &amp; recovery flags</div>
+          </div>
+          <span id="triageArrow" style="font-size:16px; font-weight:700; color:var(--primary-dark);">▸</span>
+        </button>
+        <div id="triageBody" class="triage-body hidden"></div>
+      </section>
+
+      <!-- Detailed Report -->
+      <section class="card">
+        <div class="section-head">
+          <h3 id="detailedReportTitle" class="section-title" style="font-size:17px;">Detailed Weekly Report</h3>
+          <div id="reportMeta" style="font-size:12px; color:var(--muted); margin-top:2px;"></div>
+        </div>
+        <div id="detailedReport"></div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- ==================== COACH PROGRAM EDITOR MODAL ==================== -->
+  <div id="coachModal" class="modal-backdrop hidden no-print">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div class="section-kicker">Future-Proof Program Manager</div>
+          <h3 style="font-size:17px; font-weight:700;">Coach Program Editor</h3>
+        </div>
+        <button type="button" id="closeCoachModal" class="btn btn-sm btn-ghost" style="font-size:16px;">✕</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button type="button" data-ctab="settings" class="modal-tab active">1. Settings &amp; Note</button>
+        <button type="button" data-ctab="days" class="modal-tab">2. Day-by-Day Exercises</button>
+        <button type="button" data-ctab="templates" class="modal-tab">3. Templates &amp; Backup</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tab 1: Settings -->
+        <div id="ctab-settings" class="stack" style="gap:14px;">
+          <div>
+            <label for="cfgCoachName" class="field-label">Coach / Brand Name</label>
+            <input type="text" id="cfgCoachName" class="input" placeholder="e.g., Coach Maya Strength" />
+          </div>
+          <div>
+            <label for="cfgDefaultWeek" class="field-label">Assign Week Number</label>
+            <input type="number" id="cfgDefaultWeek" class="input" min="1" max="52" value="1" style="max-width:140px;" />
+            <p class="field-hint" style="margin:4px 0 0;">Clients opening your shareable link will automatically land on this week.</p>
+          </div>
+          <div>
+            <label for="cfgWeeklyNote" class="field-label">Optional Weekly Coach Note (Banner at top of form)</label>
+            <textarea id="cfgWeeklyNote" class="textarea" placeholder="e.g., Focus on slow controlled lowering on RDLs this week!"></textarea>
+          </div>
+        </div>
+
+        <!-- Tab 2: Day-by-Day Editor -->
+        <div id="ctab-days" class="stack hidden" style="gap:12px;">
+          <div id="editorDayTabs" style="display:grid; grid-template-columns:repeat(7, 1fr); gap:4px;"></div>
+
+          <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-md); padding:12px; display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <strong id="editorDayHeading" style="font-size:15px;">Monday</strong>
+              <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer;">
+                <input type="checkbox" id="editorIsRestCheck" style="width:18px; height:18px; accent-color:var(--primary);" />
+                Mark as Rest Day
+              </label>
+            </div>
+            <div>
+              <label for="editorDayFocus" class="field-label" style="font-size:12px; margin-bottom:4px;">Day Focus / Split Title</label>
+              <input type="text" id="editorDayFocus" class="input" style="min-height:38px; padding:7px 10px; background:#fff;" />
+            </div>
+            <div id="editorCopyRow" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+              <span style="font-size:12px; color:var(--muted); font-weight:600;">Copy this day to:</span>
+              <select id="editorCopyTarget" class="select" style="width:auto; min-height:34px; padding:4px 10px; font-size:12px; background:#fff;"></select>
+              <button type="button" id="editorCopyDayBtn" class="btn btn-sm btn-outline">Copy Exercises</button>
+            </div>
+          </div>
+
+          <div id="editorExercisesList" class="stack" style="gap:8px;"></div>
+
+          <button type="button" id="addExerciseBtn" class="btn btn-sm btn-soft" style="align-self:flex-start;">
+            + Add Exercise
+          </button>
+        </div>
+
+        <!-- Tab 3: Templates & Backup -->
+        <div id="ctab-templates" class="stack hidden" style="gap:14px;">
+          <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-md); padding:12px;">
+            <label for="templateNameInput" class="field-label" style="font-size:13px;">Save Current Program as Template</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="templateNameInput" class="input" style="background:#fff; min-height:40px;" placeholder="e.g., Week 1–4 Beginner Block" />
+              <button type="button" id="saveTemplateBtn" class="btn btn-sm btn-primary" style="flex-shrink:0;">Save</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="field-label" style="font-size:13px;">Saved Templates</div>
+            <div id="templatesList" class="stack" style="gap:8px;"></div>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" id="exportJsonBtn" class="btn btn-sm btn-outline">Export JSON</button>
+            <button type="button" id="toggleImportBtn" class="btn btn-sm btn-outline">Import JSON</button>
+            <button type="button" id="resetDefaultProgBtn" class="btn btn-sm btn-danger-outline">Reset to Default Split</button>
+          </div>
+
+          <div id="importJsonBox" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+            <textarea id="importJsonText" class="textarea" placeholder="Paste exported JSON config here..."></textarea>
+            <button type="button" id="confirmImportBtn" class="btn btn-sm btn-primary" style="align-self:flex-start;">Load JSON</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" id="applyCoachBtn" class="btn btn-sm btn-outline">Apply to Form Now</button>
+        <button type="button" id="copyClientLinkBtn" class="btn btn-sm btn-primary">🔗 Copy Weekly Client Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAST CHECK-INS HISTORY MODAL ==================== -->
+  <div id="historyModal" class="modal-backdrop hidden no-print">
+    <div class="modal-box" style="max-width:600px;">
+      <div class="modal-head">
+        <div>
+          <div class="section-kicker">Saved on This Device</div>
+          <h3 style="font-size:17px; font-weight:700;">Past Weekly Check-Ins</h3>
+        </div>
+        <button type="button" id="closeHistoryModal" class="btn btn-sm btn-ghost" style="font-size:16px;">✕</button>
+      </div>
+      <div id="historyList" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STORAGE KEYS & DEFAULT 6-DAY + SUNDAY REST PROGRAM
+    // =========================================================================
+    const KEYS = {
+      PROGRAM: "wtc_program_v1",
+      TEMPLATES: "wtc_templates_v1",
+      HISTORY: "wtc_history_v1",
+      DRAFT_PREFIX: "wtc_draft_week_"
+    };
+
+    const DEFAULT_PROGRAM = {
+      coachName: "Weekly Training Check-In",
+      defaultWeek: 1,
+      weeklyNote: "",
+      days: [
+        {
+          key: "mon", short: "Mon", full: "Monday", isRest: false, focus: "Quads / Abs / Calves",
+          exercises: [
+            { name: "Sumo Squats", rx: "3×12", muscle: "Quads" },
+            { name: "Lunges", rx: "3×12", muscle: "Quads" },
+            { name: "Lying Leg Raises", rx: "4×15", muscle: "Abs" },
+            { name: "Crunches", rx: "4×15", muscle: "Abs" },
+            { name: "Standing Calf Raises", rx: "4×15", muscle: "Calves" }
+          ]
+        },
+        {
+          key: "tue", short: "Tue", full: "Tuesday", isRest: false, focus: "Hams / Glutes / Lower Back",
+          exercises: [
+            { name: "RDL", rx: "3×10", muscle: "Hams / Lower Back" },
+            { name: "Good Morning", rx: "3×8", muscle: "Hams / Lower Back" },
+            { name: "Reverse Lunges", rx: "3×8", muscle: "Hams / Lower Back" },
+            { name: "Hip Thrusts", rx: "3×12", muscle: "Glutes" },
+            { name: "Side Lying Leg Raises", rx: "3×12", muscle: "Glutes" }
+          ]
+        },
+        {
+          key: "wed", short: "Wed", full: "Wednesday", isRest: false, focus: "Upper Body",
+          exercises: [
+            { name: "Dumbbell Bench Press", rx: "3×10", muscle: "Torso" },
+            { name: "Single Arm Dumbbell Rows", rx: "4×12", muscle: "Torso" },
+            { name: "Shoulder Press", rx: "3×10", muscle: "Limbs" },
+            { name: "Overhead Tricep Extension", rx: "3×10", muscle: "Limbs" },
+            { name: "Bicep Curls", rx: "3×10", muscle: "Limbs" }
+          ]
+        },
+        {
+          key: "thu", short: "Thu", full: "Thursday", isRest: false, focus: "Quads / Abs / Calves",
+          exercises: [
+            { name: "Bulgarian Split Squats", rx: "3×12", muscle: "Quads" },
+            { name: "Heel Elevated Goblet Squats", rx: "3×12", muscle: "Quads" },
+            { name: "Lying Leg Raises", rx: "4×15", muscle: "Abs" },
+            { name: "Crunches", rx: "4×15", muscle: "Abs" },
+            { name: "Standing Calf Raises", rx: "4×15", muscle: "Calves" }
+          ]
+        },
+        {
+          key: "fri", short: "Fri", full: "Friday", isRest: false, focus: "Hams / Glutes / Lower Back",
+          exercises: [
+            { name: "Single-Leg Dumbbell RDL", rx: "3×10", muscle: "Hams / Lower Back" },
+            { name: "Good Morning", rx: "3×8", muscle: "Hams / Lower Back" },
+            { name: "Reverse Lunges", rx: "3×8", muscle: "Hams / Lower Back" },
+            { name: "Hip Thrusts", rx: "3×12", muscle: "Glutes" },
+            { name: "Side Lying Leg Raises", rx: "3×12", muscle: "Glutes" }
+          ]
+        },
+        {
+          key: "sat", short: "Sat", full: "Saturday", isRest: false, focus: "Upper Body",
+          exercises: [
+            { name: "Dumbbell Bench Press", rx: "3×10", muscle: "Torso" },
+            { name: "Single Arm Dumbbell Rows", rx: "4×12", muscle: "Torso" },
+            { name: "Shoulder Press", rx: "3×10", muscle: "Limbs" },
+            { name: "Overhead Tricep Extension", rx: "3×10", muscle: "Limbs" },
+            { name: "Bicep Curls", rx: "3×10", muscle: "Limbs" }
+          ]
+        },
+        {
+          key: "sun", short: "Sun", full: "Sunday", isRest: true, focus: "Rest Day",
+          exercises: []
+        }
+      ]
+    };
+
+    const MISSED_CHIPS = ["Schedule", "Soreness", "Fatigue", "Gym anxiety", "Period / low energy"];
+    const DURATIONS = ["<35 min", "35–45 min", "45–60 min", "60+ min"];
+    const VS_LAST_WEEK = [
+      { val: "Felt stronger / progressed load", sub: "Lifted heavier or felt smoother" },
+      { val: "Felt about the same", sub: "Steady effort & consistency" },
+      { val: "Felt more fatigued / harder", sub: "Heavier legs or lower energy", warn: true }
+    ];
+    const SORENESS_OPTS = [
+      { val: "Barely sore", sub: "Felt fresh between sessions" },
+      { val: "Mild / pleasant", sub: "Noticeable, didn't affect daily life" },
+      { val: "Moderate", sub: "Stairs or sitting felt tough" },
+      { val: "Very sore", sub: "Affected daily tasks or next workout", warn: true }
+    ];
+    const SLEEP_OPTS = [
+      { val: "Great", sub: "Slept well & felt recovered" },
+      { val: "Average", sub: "Busy week, decent sleep" },
+      { val: "Poor", sub: "High stress or low sleep", warn: true }
+    ];
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    let program = clone(DEFAULT_PROGRAM);
+    let editorProgram = clone(DEFAULT_PROGRAM);
+    let editorDayIdx = 0;
+    let state = createFreshWeekState(1, "");
+    let latestWhatsappText = "";
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function createFreshWeekState(weekNum, keepName) {
+      const attendance = {};
+      const logs = {};
+      program.days.forEach(d => {
+        attendance[d.key] = !d.isRest;
+        logs[d.key] = d.exercises.map(() => defaultExLog());
+      });
+      const firstTrainIdx = Math.max(0, program.days.findIndex(d => !d.isRest));
+      return {
+        clientName: keepName || "",
+        weekNumber: Math.max(1, parseInt(weekNum, 10) || 1),
+        weekLabel: "",
+        attendance,
+        missedReasons: [],
+        missedNote: "",
+        duration: null,
+        difficulty: null,
+        energy: null,
+        confidence: null,
+        vsLastWeek: null,
+        logs,
+        soreness: null,
+        jointPain: null,
+        jointPainDetails: "",
+        sleep: null,
+        favExercise: "",
+        awkExercise: "",
+        nextWeekRequests: "",
+        activeDayKey: program.days[firstTrainIdx] ? program.days[firstTrainIdx].key : "mon"
+      };
+    }
+
+    function defaultExLog() {
+      return {
+        volume: null,   // "Hit all sets/reps" | "Partial / lowered" | "Skipped / swapped"
+        load: "",       // optional weight string
+        comfort: null,  // "Felt natural" | "Took focus" | "Awkward / unsure"
+        effort: 6,      // 1-10
+        pain: null,     // "None / normal burn" | "Tightness or pinching"
+        painNote: ""
+      };
+    }
+
+    function syncStateLogsToProgram() {
+      program.days.forEach(d => {
+        if (typeof state.attendance[d.key] !== "boolean") {
+          state.attendance[d.key] = !d.isRest;
+        }
+        if (d.isRest) state.attendance[d.key] = false;
+        const existing = Array.isArray(state.logs[d.key]) ? state.logs[d.key] : [];
+        state.logs[d.key] = d.exercises.map((_, i) => existing[i] ? { ...defaultExLog(), ...existing[i] } : defaultExLog());
+      });
+      const trainDays = getTrainingDays();
+      if (!trainDays.some(d => d.key === state.activeDayKey)) {
+        state.activeDayKey = trainDays[0] ? trainDays[0].key : "mon";
+      }
+    }
+
+    function getTrainingDays() {
+      return program.days.filter(d => !d.isRest);
+    }
+
+    // =========================================================================
+    // STORAGE & UTF-8 SAFE BASE64 URL HASH (#cfg=...)
+    // =========================================================================
+    function encodeProgramHash(prog) {
+      const compact = {
+        c: prog.coachName || "",
+        w: prog.defaultWeek || 1,
+        n: prog.weeklyNote || "",
+        d: prog.days.map(day => [
+          day.isRest ? 1 : 0,
+          day.focus || "",
+          day.exercises.map(ex => [ex.name || "", ex.rx || "", ex.muscle || ""])
+        ])
+      };
+      const json = JSON.stringify(compact);
+      const b64 = btoa(unescape(encodeURIComponent(json)));
+      return `#cfg=${b64}`;
+    }
+
+    function decodeProgramHash() {
+      try {
+        const hash = window.location.hash || "";
+        if (!hash.startsWith("#cfg=")) return null;
+        const json = decodeURIComponent(escape(atob(hash.slice(5))));
+        const parsed = JSON.parse(json);
+        if (!parsed || !Array.isArray(parsed.d) || parsed.d.length !== 7) return null;
+        const next = clone(DEFAULT_PROGRAM);
+        next.coachName = parsed.c || DEFAULT_PROGRAM.coachName;
+        next.defaultWeek = Math.max(1, parseInt(parsed.w, 10) || 1);
+        next.weeklyNote = parsed.n || "";
+        parsed.d.forEach((dayArr, idx) => {
+          if (Array.isArray(dayArr)) {
+            next.days[idx].isRest = !!dayArr[0];
+            next.days[idx].focus = dayArr[1] || next.days[idx].focus;
+            next.days[idx].exercises = Array.isArray(dayArr[2])
+              ? dayArr[2].map(ex => ({ name: ex[0] || "Exercise", rx: ex[1] || "3×10", muscle: ex[2] || "" }))
+              : [];
+          }
+        });
+        return next;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveProgram() {
+      try { localStorage.setItem(KEYS.PROGRAM, JSON.stringify(program)); } catch (e) {}
+    }
+
+    function saveWeekDraft() {
+      try { localStorage.setItem(`${KEYS.DRAFT_PREFIX}${state.weekNumber}`, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function loadWeekDraft(weekNum, fallbackName) {
+      try {
+        const raw = localStorage.getItem(`${KEYS.DRAFT_PREFIX}${weekNum}`);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...createFreshWeekState(weekNum, fallbackName), ...parsed, weekNumber: weekNum };
+          if (!state.clientName && fallbackName) state.clientName = fallbackName;
+          syncStateLogsToProgram();
+          return;
+        }
+      } catch (e) {}
+      state = createFreshWeekState(weekNum, fallbackName);
+      syncStateLogsToProgram();
+    }
+
+    function getTemplates() {
+      try { return JSON.parse(localStorage.getItem(KEYS.TEMPLATES) || "[]"); } catch (e) { return []; }
+    }
+
+    function saveTemplates(list) {
+      try { localStorage.setItem(KEYS.TEMPLATES, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function getHistory() {
+      try { return JSON.parse(localStorage.getItem(KEYS.HISTORY) || "[]"); } catch (e) { return []; }
+    }
+
+    function saveHistory(list) {
+      try { localStorage.setItem(KEYS.HISTORY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function copyText(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (e) {
+        showToast("Unable to copy automatically.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function getRpeMeta(val) {
+      const n = parseInt(val, 10);
+      if (n <= 4) return { label: `RPE ${n}/10 · Light (6+ reps left)`, cls: "rpe-light" };
+      if (n <= 7) return { label: `RPE ${n}/10 · Moderate (3–5 reps left)`, cls: "rpe-mod" };
+      return { label: `RPE ${n}/10 · Hard (0–2 reps left)`, cls: "rpe-hard" };
+    }
+
+    function getDayLoggedCount(dayKey) {
+      const arr = state.logs[dayKey] || [];
+      return arr.filter(ex => ex.volume && ex.comfort && ex.pain).length;
+    }
+
+    // =========================================================================
+    // RENDERING: HEADER, HERO, ATTENDANCE, OPTIONS
+    // =========================================================================
+    function renderWeekCopy() {
+      const w = state.weekNumber;
+      const nextW = w + 1;
+      const trainDays = getTrainingDays();
+      const restDays = program.days.filter(d => d.isRest);
+
+      document.getElementById("headerWeekBadge").textContent = `W${w}`;
+      document.getElementById("headerTitle").textContent = program.coachName || `Week ${w} Check-In`;
+      document.getElementById("heroTitle").textContent = `Week ${w} Training Check-In`;
+      document.getElementById("heroSub").innerHTML = `Great work completing Week ${w}! Log your sessions below—your progress auto-saves per week on this device. There are <strong>no "right" answers</strong>; honest feedback helps dial in Week ${nextW} for you.`;
+      document.getElementById("heroSchedulePill").textContent = `${trainDays.length} Training Days • ${restDays.length ? restDays.map(d => d.short).join(", ") + " Rest" : "No Rest Days"}`;
+      document.getElementById("nextWeekReqLabel").textContent = `Any video form checks, cue reminders, or exercise swaps requested for Week ${nextW}?`;
+      document.getElementById("submitBtn").textContent = `Generate Week ${w} Check-In Summary →`;
+
+      // Coach note banner
+      const noteBanner = document.getElementById("coachNoteBanner");
+      if (program.weeklyNote && program.weeklyNote.trim()) {
+        document.getElementById("coachNoteText").textContent = program.weeklyNote.trim();
+        noteBanner.classList.remove("hidden");
+      } else {
+        noteBanner.classList.add("hidden");
+      }
+
+      // Conditional Section 2 question when Week > 1
+      const vsBox = document.getElementById("sec-vsLastWeek");
+      if (w > 1) vsBox.classList.remove("hidden");
+      else vsBox.classList.add("hidden");
+    }
+
+    function syncFormInputsFromState() {
+      document.getElementById("clientName").value = state.clientName;
+      document.getElementById("weekNumberInput").value = state.weekNumber;
+      document.getElementById("weekLabelInput").value = state.weekLabel;
+      document.getElementById("missedNote").value = state.missedNote;
+      document.getElementById("jointPainDetails").value = state.jointPainDetails;
+      document.getElementById("favExercise").value = state.favExercise;
+      document.getElementById("awkExercise").value = state.awkExercise;
+      document.getElementById("nextWeekRequests").value = state.nextWeekRequests;
+    }
+
+    function renderAttendance() {
+      const strip = document.getElementById("attendanceStrip");
+      const trainDays = getTrainingDays();
+      let doneCount = 0;
+
+      strip.innerHTML = program.days.map(d => {
+        if (d.isRest) {
+          return `
+            <div class="day-pill rest">
+              <span class="day-pill-name">${d.short}</span>
+              <span class="day-pill-sub">${esc(d.focus || "Rest")}</span>
+              <span class="day-pill-status">Rest</span>
+            </div>
+          `;
+        }
+        const done = !!state.attendance[d.key];
+        if (done) doneCount++;
+        return `
+          <button type="button" data-att-day="${d.key}" class="day-pill ${done ? 'done' : 'missed'}">
+            <span class="day-pill-name">${d.short}</span>
+            <span class="day-pill-sub">${esc(d.focus.split("/")[0].trim())}</span>
+            <span class="day-pill-status">${done ? '✓ Done' : '✗ Missed'}</span>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("attendanceCountPill").textContent = `${doneCount} / ${trainDays.length} Completed`;
+
+      const missedBox = document.getElementById("missedBox");
+      if (doneCount < trainDays.length) missedBox.classList.remove("hidden");
+      else missedBox.classList.add("hidden");
+
+      strip.querySelectorAll("[data-att-day]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.getAttribute("data-att-day");
+          state.attendance[k] = !state.attendance[k];
+          renderAttendance();
+          renderDayTabs();
+          renderActiveDay();
+          updateProgress();
+          saveWeekDraft();
+        });
+      });
+
+      const chipsEl = document.getElementById("missedChips");
+      chipsEl.innerHTML = MISSED_CHIPS.map(ch => {
+        const act = state.missedReasons.includes(ch);
+        return `<button type="button" data-mchip="${ch}" class="chip-btn ${act ? 'active' : ''}">${ch}</button>`;
+      }).join("");
+      chipsEl.querySelectorAll("[data-mchip]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const v = btn.getAttribute("data-mchip");
+          state.missedReasons = state.missedReasons.includes(v)
+            ? state.missedReasons.filter(x => x !== v)
+            : [...state.missedReasons, v];
+          renderAttendance();
+          saveWeekDraft();
+        });
+      });
+    }
+
+    function renderOptionGrids() {
+      // Duration
+      const durEl = document.getElementById("durationGrid");
+      durEl.innerHTML = DURATIONS.map(d => {
+        const act = state.duration === d;
+        const cls = act ? (d === "60+ min" ? "active-coral" : "active-primary") : "";
+        return `<button type="button" data-dur="${d}" class="choice-btn ${cls}">${d}</button>`;
+      }).join("");
+      durEl.querySelectorAll("[data-dur]").forEach(b => b.addEventListener("click", () => {
+        state.duration = b.getAttribute("data-dur");
+        renderOptionGrids(); updateProgress(); saveWeekDraft();
+      }));
+
+      // 1-5 Scales
+      ["difficulty", "energy", "confidence"].forEach(key => {
+        const el = document.getElementById(`scale-${key}`);
+        el.innerHTML = [1, 2, 3, 4, 5].map(n => {
+          const act = state[key] === n;
+          let cls = "";
+          if (act) {
+            cls = ((key === "difficulty" && n === 5) || ((key === "energy" || key === "confidence") && n === 1))
+              ? "active-coral" : "active-primary";
+          }
+          return `<button type="button" data-sc="${key}" data-v="${n}" class="choice-btn ${cls}" style="font-size:15px;">${n}</button>`;
+        }).join("");
+        el.querySelectorAll("[data-sc]").forEach(b => b.addEventListener("click", () => {
+          state[key] = parseInt(b.getAttribute("data-v"), 10);
+          renderOptionGrids(); updateProgress(); saveWeekDraft();
+        }));
+      });
+
+      // Compared to Last Week (Week > 1)
+      const vsEl = document.getElementById("vsLastWeekGrid");
+      vsEl.innerHTML = VS_LAST_WEEK.map(o => {
+        const act = state.vsLastWeek === o.val;
+        const cls = act ? (o.warn ? "active-coral" : "active-primary") : "";
+        return `
+          <button type="button" data-vslw="${o.val}" class="choice-card ${cls}">
+            <span class="choice-card-title">${o.val}</span>
+            <span class="choice-card-sub">${o.sub}</span>
+          </button>
+        `;
+      }).join("");
+      vsEl.querySelectorAll("[data-vslw]").forEach(b => b.addEventListener("click", () => {
+        state.vsLastWeek = b.getAttribute("data-vslw");
+        renderOptionGrids(); updateProgress(); saveWeekDraft();
+      }));
+
+      // Soreness
+      const sorEl = document.getElementById("sorenessGrid");
+      sorEl.innerHTML = SORENESS_OPTS.map(o => {
+        const act = state.soreness === o.val;
+        const cls = act ? (o.warn ? "active-coral" : "active-primary") : "";
+        return `
+          <button type="button" data-sor="${o.val}" class="choice-card ${cls}">
+            <span class="choice-card-title">${o.val}</span>
+            <span class="choice-card-sub">${o.sub}</span>
+          </button>
+        `;
+      }).join("");
+      sorEl.querySelectorAll("[data-sor]").forEach(b => b.addEventListener("click", () => {
+        state.soreness = b.getAttribute("data-sor");
+        renderOptionGrids(); updateProgress(); saveWeekDraft();
+      }));
+
+      // Joint Pain
+      const jpEl = document.getElementById("jointPainGrid");
+      jpEl.innerHTML = ["No", "Yes"].map(v => {
+        const act = state.jointPain === v;
+        const cls = act ? (v === "Yes" ? "active-coral" : "active-primary") : "";
+        return `<button type="button" data-jp="${v}" class="choice-btn ${cls}">${v}</button>`;
+      }).join("");
+      jpEl.querySelectorAll("[data-jp]").forEach(b => b.addEventListener("click", () => {
+        state.jointPain = b.getAttribute("data-jp");
+        renderOptionGrids(); updateProgress(); saveWeekDraft();
+      }));
+      document.getElementById("jointPainBox").classList.toggle("hidden", state.jointPain !== "Yes");
+
+      // Sleep
+      const slEl = document.getElementById("sleepGrid");
+      slEl.innerHTML = SLEEP_OPTS.map(o => {
+        const act = state.sleep === o.val;
+        const cls = act ? (o.warn ? "active-coral" : "active-primary") : "";
+        return `
+          <button type="button" data-sl="${o.val}" class="choice-card ${cls}">
+            <span class="choice-card-title">${o.val}</span>
+            <span class="choice-card-sub">${o.sub}</span>
+          </button>
+        `;
+      }).join("");
+      slEl.querySelectorAll("[data-sl]").forEach(b => b.addEventListener("click", () => {
+        state.sleep = b.getAttribute("data-sl");
+        renderOptionGrids(); updateProgress(); saveWeekDraft();
+      }));
+    }
+
+    // =========================================================================
+    // RENDERING: SECTION 3 (DAY TABS & EXERCISES)
+    // =========================================================================
+    function renderDayTabs() {
+      const trainDays = getTrainingDays();
+      const wrap = document.getElementById("dayTabs");
+      wrap.innerHTML = trainDays.map(d => {
+        const active = d.key === state.activeDayKey;
+        const attended = !!state.attendance[d.key];
+        const total = d.exercises.length;
+        const logged = getDayLoggedCount(d.key);
+
+        let badge = `${logged}/${total}`;
+        let cls = "";
+        if (!attended) { badge = "Skipped"; cls = "skipped"; }
+        else if (total > 0 && logged === total) { badge = `${total}/${total} ✓`; cls = "complete"; }
+
+        return `
+          <button type="button" data-dtab="${d.key}" class="day-tab ${active ? 'active' : ''}">
+            <span class="day-tab-short">${d.short}</span>
+            <span class="day-tab-badge ${cls}">${badge}</span>
+          </button>
+        `;
+      }).join("");
+
+      wrap.querySelectorAll("[data-dtab]").forEach(b => b.addEventListener("click", () => {
+        state.activeDayKey = b.getAttribute("data-dtab");
+        renderDayTabs();
+        renderActiveDay();
+        saveWeekDraft();
+      }));
+    }
+
+    function renderActiveDay() {
+      const trainDays = getTrainingDays();
+      const idx = Math.max(0, trainDays.findIndex(d => d.key === state.activeDayKey));
+      const day = trainDays[idx];
+      const listEl = document.getElementById("exerciseList");
+      const qfBtn = document.getElementById("quickFillBtn");
+
+      if (!day) {
+        listEl.innerHTML = `<div class="skipped-card">No training days configured. Open <strong>Coach Editor</strong> to add training days.</div>`;
+        qfBtn.classList.add("hidden");
+        return;
+      }
+
+      document.getElementById("activeDayName").textContent = day.full;
+      document.getElementById("activeDayFocus").textContent = day.focus;
+      document.getElementById("dayCounterText").textContent = `Day ${idx + 1} of ${trainDays.length}`;
+      document.getElementById("prevDayBtn").disabled = idx === 0;
+      document.getElementById("nextDayBtn").disabled = idx === trainDays.length - 1;
+
+      if (!state.attendance[day.key]) {
+        qfBtn.classList.add("hidden");
+        listEl.innerHTML = `
+          <div class="skipped-card">
+            <h3 style="font-size:16px;">${day.full} is marked as Missed</h3>
+            <p style="font-size:13px; color:var(--muted); margin:6px auto 14px; max-width:360px;">
+              No need to log exercises for missed days. Tap below if you actually completed ${day.full}.
+            </p>
+            <button type="button" id="restoreDayBtn" class="btn btn-sm btn-soft">✓ Mark ${day.full} as Completed</button>
+          </div>
+        `;
+        document.getElementById("restoreDayBtn").addEventListener("click", () => {
+          state.attendance[day.key] = true;
+          renderAttendance(); renderDayTabs(); renderActiveDay(); updateProgress(); saveWeekDraft();
+        });
+        return;
+      }
+
+      qfBtn.classList.remove("hidden");
+      const volOpts = ["Hit all sets/reps", "Partial / lowered", "Skipped / swapped"];
+      const comfOpts = ["Felt natural", "Took focus", "Awkward / unsure"];
+      const painOpts = ["None / normal burn", "Tightness or pinching"];
+
+      listEl.innerHTML = day.exercises.map((ex, i) => {
+        const log = state.logs[day.key][i] || defaultExLog();
+        const rpe = getRpeMeta(log.effort);
+        return `
+          <div class="ex-card" id="ex-${day.key}-${i}">
+            <div class="ex-top">
+              <div class="ex-title-wrap">
+                <span class="ex-num">Ex ${i + 1}</span>
+                <span class="ex-name">${esc(ex.name)}</span>
+              </div>
+              <div class="ex-badges">
+                ${ex.muscle ? `<span class="badge-muscle">${esc(ex.muscle)}</span>` : ""}
+                ${ex.rx ? `<span class="badge-rx">${esc(ex.rx)}</span>` : ""}
+              </div>
+            </div>
+
+            <div class="ex-load-row">
+              <span class="ex-sub-label" style="margin:0;">Weight / Load (optional):</span>
+              <input type="text" data-ex-load="${i}" value="${esc(log.load)}" class="input ex-load-input" placeholder="e.g., BW or 10kg DB" />
+            </div>
+
+            <div>
+              <span class="ex-sub-label">Prescribed Volume <span class="req">*</span></span>
+              <div class="seg-3">
+                ${volOpts.map(o => {
+                  const act = log.volume === o;
+                  const cls = act ? (o === "Hit all sets/reps" ? "active-primary" : "active-amber") : "";
+                  return `<button type="button" data-ex-vol="${i}" data-v="${o}" class="seg-btn ${cls}">${o}</button>`;
+                }).join("")}
+              </div>
+            </div>
+
+            <div>
+              <span class="ex-sub-label">Movement Comfort <span class="req">*</span></span>
+              <div class="seg-3">
+                ${comfOpts.map(o => {
+                  const act = log.comfort === o;
+                  const cls = act ? (o === "Awkward / unsure" ? "active-coral" : "active-primary") : "";
+                  return `<button type="button" data-ex-comf="${i}" data-v="${o}" class="seg-btn ${cls}">${o}</button>`;
+                }).join("")}
+              </div>
+            </div>
+
+            <div>
+              <div class="rpe-head">
+                <span class="ex-sub-label" style="margin:0;">Effort / RPE (1–10)</span>
+                <span id="rpe-pill-${i}" class="rpe-pill ${rpe.cls}">${rpe.label}</span>
+              </div>
+              <input type="range" data-ex-rpe="${i}" min="1" max="10" value="${log.effort}" />
+              <div class="rpe-ticks">
+                <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+              </div>
+            </div>
+
+            <div>
+              <span class="ex-sub-label">Discomfort Check <span class="req">*</span></span>
+              <div class="seg-2">
+                ${painOpts.map(o => {
+                  const act = log.pain === o;
+                  const cls = act ? (o === "Tightness or pinching" ? "active-coral" : "active-primary") : "";
+                  return `<button type="button" data-ex-pain="${i}" data-v="${o}" class="seg-btn ${cls}">${o}</button>`;
+                }).join("")}
+              </div>
+              <div class="${log.pain === 'Tightness or pinching' ? '' : 'hidden'}" style="margin-top:8px;">
+                <input type="text" data-ex-pnote="${i}" value="${esc(log.painNote)}" class="input" style="background:#fff; min-height:40px; font-size:13px; border-color:var(--coral-border);" placeholder="Where did you feel it? (e.g., lower back, front of knee, shoulder)" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Bind listeners
+      listEl.querySelectorAll("[data-ex-load]").forEach(inp => inp.addEventListener("input", () => {
+        state.logs[day.key][parseInt(inp.getAttribute("data-ex-load"), 10)].load = inp.value;
+        saveWeekDraft();
+      }));
+
+      listEl.querySelectorAll("[data-ex-vol]").forEach(btn => btn.addEventListener("click", () => {
+        state.logs[day.key][parseInt(btn.getAttribute("data-ex-vol"), 10)].volume = btn.getAttribute("data-v");
+        renderActiveDay(); renderDayTabs(); updateProgress(); saveWeekDraft();
+      }));
+
+      listEl.querySelectorAll("[data-ex-comf]").forEach(btn => btn.addEventListener("click", () => {
+        state.logs[day.key][parseInt(btn.getAttribute("data-ex-comf"), 10)].comfort = btn.getAttribute("data-v");
+        renderActiveDay(); renderDayTabs(); updateProgress(); saveWeekDraft();
+      }));
+
+      listEl.querySelectorAll("[data-ex-rpe]").forEach(sl => sl.addEventListener("input", () => {
+        const i = parseInt(sl.getAttribute("data-ex-rpe"), 10);
+        const v = parseInt(sl.value, 10);
+        state.logs[day.key][i].effort = v;
+        const m = getRpeMeta(v);
+        const p = document.getElementById(`rpe-pill-${i}`);
+        p.textContent = m.label;
+        p.className = `rpe-pill ${m.cls}`;
+        saveWeekDraft();
+      }));
+
+      listEl.querySelectorAll("[data-ex-pain]").forEach(btn => btn.addEventListener("click", () => {
+        state.logs[day.key][parseInt(btn.getAttribute("data-ex-pain"), 10)].pain = btn.getAttribute("data-v");
+        renderActiveDay(); renderDayTabs(); updateProgress(); saveWeekDraft();
+      }));
+
+      listEl.querySelectorAll("[data-ex-pnote]").forEach(inp => inp.addEventListener("input", () => {
+        state.logs[day.key][parseInt(inp.getAttribute("data-ex-pnote"), 10)].painNote = inp.value;
+        saveWeekDraft();
+      }));
+    }
+
+    function updateProgress() {
+      let total = 8 + (state.weekNumber > 1 ? 1 : 0);
+      let done = 0;
+      if (state.clientName.trim()) done++;
+      if (state.duration) done++;
+      if (state.difficulty) done++;
+      if (state.energy) done++;
+      if (state.confidence) done++;
+      if (state.weekNumber > 1 && state.vsLastWeek) done++;
+      if (state.soreness) done++;
+      if (state.jointPain) done++;
+      if (state.sleep) done++;
+
+      getTrainingDays().forEach(d => {
+        if (state.attendance[d.key]) {
+          total += d.exercises.length;
+          done += getDayLoggedCount(d.key);
+        }
+      });
+
+      const pct = total ? Math.round((done / total) * 100) : 100;
+      document.getElementById("topProgressFill").style.width = `${pct}%`;
+      document.getElementById("progressPercent").textContent = `${pct}% complete`;
+    }
+
+    // =========================================================================
+    // SUMMARY, WHATSAPP FORMATTER & DYNAMIC NEXT-WEEK TRIAGE
+    // =========================================================================
+    function buildSummaryAndSave() {
+      const w = state.weekNumber;
+      const nextW = w + 1;
+      const trainDays = getTrainingDays();
+      const attended = trainDays.filter(d => state.attendance[d.key]);
+      const missed = trainDays.filter(d => !state.attendance[d.key]);
+
+      let totalRpe = 0;
+      let liftCount = 0;
+      let naturalCount = 0;
+      const flags = [];
+      const progressionReady = [];
+
+      const HINGE_KW = ["rdl", "good morning", "deadlift", "back extension"];
+      const UNI_KW = ["bulgarian", "lunge", "single-leg"];
+
+      // 1. Joint pain alert
+      if (state.jointPain === "Yes") {
+        flags.push({
+          type: "danger",
+          title: "Joint / Sharp Pain Reported — Follow Up Before Week " + nextW,
+          desc: `Client noted: "${state.jointPainDetails.trim() || "No details provided"}". Clarify exact location and modify range of motion or swap movement.`
+        });
+      }
+
+      // 2. Per-day & per-exercise analysis
+      attended.forEach(day => {
+        let dayHinges = 0;
+        let dayHingeFlagged = false;
+
+        day.exercises.forEach((ex, i) => {
+          const log = state.logs[day.key][i];
+          const lname = ex.name.toLowerCase();
+          totalRpe += log.effort;
+          liftCount++;
+          if (log.comfort === "Felt natural") naturalCount++;
+
+          const isHinge = HINGE_KW.some(k => lname.includes(k));
+          if (isHinge) {
+            dayHinges++;
+            if (log.pain === "Tightness or pinching" || log.effort >= 8) dayHingeFlagged = true;
+          }
+
+          if (log.pain === "Tightness or pinching") {
+            flags.push({
+              type: "danger",
+              title: `Exercise Discomfort • ${day.short}: ${ex.name}`,
+              desc: `Location: "${log.painNote.trim() || "unspecified"}" (RPE ${log.effort}/10). Distinguish muscle stretch vs. joint pinching before Week ${nextW}.`
+            });
+          }
+
+          if (log.comfort === "Awkward / unsure") {
+            const lowRpeNote = log.effort <= 5 ? " Keep load steady and prioritize tempo/cues rather than adding weight." : "";
+            flags.push({
+              type: "warn",
+              title: `Technique Priority • ${day.short}: ${ex.name}`,
+              desc: `Marked "Awkward / unsure" at RPE ${log.effort}/10.${lowRpeNote}`
+            });
+          }
+
+          if (UNI_KW.some(k => lname.includes(k)) && (log.comfort === "Awkward / unsure" || log.comfort === "Took focus")) {
+            flags.push({
+              type: "warn",
+              title: `Unilateral Stability Check • ${day.short}: ${ex.name}`,
+              desc: `Marked "${log.comfort}". Consider a quick form-check video or light rack/wall support for balance in Week ${nextW}.`
+            });
+          }
+
+          if (log.volume === "Hit all sets/reps" && log.comfort === "Felt natural" && log.effort <= 6 && log.pain === "None / normal burn") {
+            progressionReady.push(`${day.short}: ${ex.name}${log.load ? ` (${log.load})` : ""}`);
+          }
+        });
+
+        if (dayHinges >= 2 && dayHingeFlagged) {
+          flags.push({
+            type: "danger",
+            title: `Lower-Back Hinge Stacking • ${day.full}`,
+            desc: `Multiple hip hinges (${dayHinges}) stacked on ${day.short} with high RPE or discomfort. Consider reducing load or swapping one hinge for a supported variation in Week ${nextW}.`
+          });
+        }
+      });
+
+      const avgRpeNum = liftCount ? (totalRpe / liftCount) : 0;
+      const avgRpe = liftCount ? avgRpeNum.toFixed(1) : "—";
+      const naturalPct = liftCount ? Math.round((naturalCount / liftCount) * 100) : 0;
+
+      // 3. Consecutive-day / cumulative fatigue check
+      const lateMissed = missed.some(d => ["thu", "fri", "sat"].includes(d.key));
+      if (
+        (state.soreness === "Very sore" && state.energy <= 2) ||
+        avgRpeNum >= 8.5 ||
+        (lateMissed && (state.soreness === "Moderate" || state.soreness === "Very sore"))
+      ) {
+        flags.push({
+          type: "warn",
+          title: `Cumulative Fatigue Check for Week ${nextW}`,
+          desc: `Soreness: ${state.soreness} | Post-Energy: ${state.energy}/5 | Avg RPE: ${avgRpe}/10. Consider trimming 1 working set per exercise or adding a mid-week rest day.`
+        });
+      }
+
+      if (progressionReady.length > 0) {
+        flags.push({
+          type: "ok",
+          title: `Progression Ready for Week ${nextW} (${progressionReady.length} lifts)`,
+          desc: `Hit all sets/reps, felt natural, RPE ≤ 6: ${progressionReady.slice(0, 6).join(", ")}${progressionReady.length > 6 ? ` +${progressionReady.length - 6} more` : ""}. Ready for small load or rep progression.`
+        });
+      }
+
+      // Render Summary Header & KPIs
+      const dateStr = new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+      const titleSuffix = state.weekLabel.trim() ? ` (${state.weekLabel.trim()})` : "";
+      document.getElementById("sumHeading").textContent = `Week ${w} Complete, ${state.clientName.trim()}!`;
+      document.getElementById("startNextWeekBtn").textContent = `Start Week ${nextW} →`;
+      document.getElementById("triageTitle").textContent = `Coach Triage & Week ${nextW} Action Plan`;
+      document.getElementById("detailedReportTitle").textContent = `Week ${w} Detailed Report${titleSuffix}`;
+      document.getElementById("reportMeta").textContent = `${state.clientName.trim()} • ${dateStr}`;
+
+      const alertCount = flags.filter(f => f.type !== "ok").length;
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Sessions</div>
+          <div class="kpi-val" style="color:var(--primary);">${attended.length} / ${trainDays.length}</div>
+          <div class="kpi-sub">${missed.length ? `Missed: ${missed.map(d => d.short).join(", ")}` : "Perfect week!"}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Effort</div>
+          <div class="kpi-val">${avgRpe}<span style="font-size:13px; color:var(--muted);">/10</span></div>
+          <div class="kpi-sub">${liftCount} exercises logged</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Natural Form</div>
+          <div class="kpi-val">${naturalPct}%</div>
+          <div class="kpi-sub">Felt natural</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Triage Flags</div>
+          <div class="kpi-val" style="color:${alertCount ? 'var(--coral)' : 'var(--primary)'};">${alertCount}</div>
+          <div class="kpi-sub">${alertCount ? "Review for W" + nextW : "All clear"}</div>
+        </div>
+      `;
+
+      // Render Triage (collapsed by default)
+      const tBody = document.getElementById("triageBody");
+      tBody.classList.add("hidden");
+      document.getElementById("triageArrow").textContent = "▸";
+      document.getElementById("triageToggleBtn").setAttribute("aria-expanded", "false");
+      tBody.innerHTML = flags.length
+        ? flags.map(f => `<div class="flag-item ${f.type}"><div class="flag-title">${esc(f.title)}</div><div class="flag-desc">${esc(f.desc)}</div></div>`).join("")
+        : `<div class="flag-item ok"><div class="flag-title">Green Light for Week ${nextW}!</div><div class="flag-desc">Great consistency, solid recovery, and zero red flags.</div></div>`;
+
+      // Render Detailed Report
+      const daysHtml = attended.map(day => {
+        const rows = day.exercises.map((ex, i) => {
+          const log = state.logs[day.key][i];
+          const painTxt = log.pain === "Tightness or pinching"
+            ? `Tightness/Pinching (${log.painNote.trim() || "unspecified"})`
+            : "None";
+          return `
+            <div class="report-ex-row">
+              <div>
+                <div style="font-weight:700;">${i + 1}. ${esc(ex.name)} <span style="font-weight:500; color:var(--muted);">(${esc(ex.rx)}${log.load ? ` · ${esc(log.load)}` : ""})</span></div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;">
+                  ${esc(log.volume)} • ${esc(log.comfort)} • Pain: ${esc(painTxt)}
+                </div>
+              </div>
+              <span class="badge-rx" style="flex-shrink:0;">RPE ${log.effort}/10</span>
+            </div>
+          `;
+        }).join("");
+        return `
+          <div class="report-day-box">
+            <div style="font-weight:700; font-size:14px; margin-bottom:6px;">${day.full} <span style="font-weight:500; color:var(--muted); font-size:12px;">— ${esc(day.focus)}</span></div>
+            ${rows}
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("detailedReport").innerHTML = `
+        <div class="grid-3" style="margin-bottom:14px; text-align:center;">
+          <div style="background:var(--primary-soft); padding:10px; border-radius:12px;"><div style="font-size:11px; color:var(--muted);">Difficulty</div><div style="font-weight:800;">${state.difficulty}/5</div></div>
+          <div style="background:var(--primary-soft); padding:10px; border-radius:12px;"><div style="font-size:11px; color:var(--muted);">Post-Energy</div><div style="font-weight:800;">${state.energy}/5</div></div>
+          <div style="background:var(--primary-soft); padding:10px; border-radius:12px;"><div style="font-size:11px; color:var(--muted);">Gym Comfort</div><div style="font-weight:800;">${state.confidence}/5</div></div>
+        </div>
+        ${w > 1 && state.vsLastWeek ? `<div style="font-size:13px; margin-bottom:12px;"><strong>Compared to Last Week:</strong> ${esc(state.vsLastWeek)}</div>` : ""}
+        ${daysHtml}
+        <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:13px; display:flex; flex-direction:column; gap:5px;">
+          <div><strong>Duration:</strong> ${esc(state.duration)} • <strong>Soreness:</strong> ${esc(state.soreness)} • <strong>Sleep/Stress:</strong> ${esc(state.sleep)}</div>
+          <div><strong>Joint Pain:</strong> ${esc(state.jointPain)}${state.jointPain === "Yes" && state.jointPainDetails.trim() ? ` — ${esc(state.jointPainDetails)}` : ""}</div>
+          <div style="margin-top:6px;"><strong>Strongest / Favorite:</strong> ${esc(state.favExercise.trim() || "—")}</div>
+          <div><strong>Confusing / Awkward:</strong> ${esc(state.awkExercise.trim() || "—")}</div>
+          <div><strong>Week ${nextW} Requests:</strong> ${esc(state.nextWeekRequests.trim() || "—")}</div>
+        </div>
+      `;
+
+      // Build WhatsApp Summary
+      const lines = [
+        `🏋️‍♀️ *WEEK ${w} CHECK-IN — ${state.clientName.trim().toUpperCase()}*${titleSuffix}`,
+        `📅 ${dateStr}`,
+        ``,
+        `📊 *OVERVIEW*`,
+        `• Sessions: ${attended.length}/${trainDays.length}${missed.length ? ` (Missed: ${missed.map(d => d.short).join(", ")})` : " ✅"}`,
+        ...(missed.length ? [`• Missed Reason: ${state.missedReasons.join(", ") || "N/A"}${state.missedNote.trim() ? ` (${state.missedNote.trim()})` : ""}`] : []),
+        `• Avg Duration: ${state.duration}`,
+        `• Difficulty: ${state.difficulty}/5 | Energy: ${state.energy}/5 | Gym Comfort: ${state.confidence}/5`,
+        ...(w > 1 && state.vsLastWeek ? [`• vs Last Week: ${state.vsLastWeek}`] : []),
+        ``,
+        `💪 *DAY-BY-DAY EXERCISES*`
+      ];
+
+      attended.forEach(day => {
+        lines.push(`*${day.full} (${day.focus})*`);
+        day.exercises.forEach((ex, i) => {
+          const log = state.logs[day.key][i];
+          const loadStr = log.load && log.load.trim() ? ` @ ${log.load.trim()}` : "";
+          const volStr = log.volume === "Hit all sets/reps" ? "✓" : `(${log.volume})`;
+          const painStr = log.pain === "Tightness or pinching" ? ` ⚠️ ${log.painNote.trim() || "Tightness/pinching"}` : "";
+          lines.push(`  ${i + 1}. ${ex.name} [${ex.rx}${loadStr}] ${volStr} | ${log.comfort} | RPE ${log.effort}/10${painStr}`);
+        });
+      });
+
+      lines.push(
+        ``,
+        `🩺 *RECOVERY & NOTES*`,
+        `• Soreness: ${state.soreness} | Sleep/Stress: ${state.sleep}`,
+        `• Joint Pain: ${state.jointPain}${state.jointPain === "Yes" && state.jointPainDetails.trim() ? ` (${state.jointPainDetails.trim()})` : ""}`,
+        `• Strongest/Favorite: ${state.favExercise.trim() || "—"}`,
+        `• Awkward/Confusing: ${state.awkExercise.trim() || "—"}`,
+        `• Week ${nextW} Requests: ${state.nextWeekRequests.trim() || "—"}`
+      );
+
+      latestWhatsappText = lines.join("\n");
+
+      // Save to History
+      const history = getHistory();
+      history.unshift({
+        id: Date.now(),
+        week: w,
+        weekLabel: state.weekLabel.trim(),
+        clientName: state.clientName.trim(),
+        date: dateStr,
+        sessions: `${attended.length}/${trainDays.length}`,
+        avgRpe,
+        whatsappText: latestWhatsappText
+      });
+      saveHistory(history.slice(0, 30));
+    }
+
+    // =========================================================================
+    // COACH PROGRAM EDITOR MODAL
+    // =========================================================================
+    function renderCoachEditor() {
+      document.getElementById("cfgCoachName").value = editorProgram.coachName || "";
+      document.getElementById("cfgDefaultWeek").value = editorProgram.defaultWeek || 1;
+      document.getElementById("cfgWeeklyNote").value = editorProgram.weeklyNote || "";
+
+      // Day tabs
+      const tabsEl = document.getElementById("editorDayTabs");
+      tabsEl.innerHTML = editorProgram.days.map((d, i) => `
+        <button type="button" data-ed-day="${i}" class="choice-btn ${i === editorDayIdx ? 'active-primary' : ''}" style="min-height:38px; padding:6px 2px; font-size:12px;">
+          ${d.short}${d.isRest ? " ·R" : ""}
+        </button>
+      `).join("");
+      tabsEl.querySelectorAll("[data-ed-day]").forEach(b => b.addEventListener("click", () => {
+        editorDayIdx = parseInt(b.getAttribute("data-ed-day"), 10);
+        renderCoachEditor();
+      }));
+
+      const day = editorProgram.days[editorDayIdx];
+      document.getElementById("editorDayHeading").textContent = day.full;
+      document.getElementById("editorIsRestCheck").checked = !!day.isRest;
+      document.getElementById("editorDayFocus").value = day.focus || "";
+
+      // Copy target dropdown
+      const copySel = document.getElementById("editorCopyTarget");
+      copySel.innerHTML = editorProgram.days
+        .map((d, i) => i === editorDayIdx ? "" : `<option value="${i}">${d.full}</option>`)
+        .join("");
+
+      const exList = document.getElementById("editorExercisesList");
+      const addBtn = document.getElementById("addExerciseBtn");
+
+      if (day.isRest) {
+        exList.innerHTML = `<div class="skipped-card" style="padding:18px;">This day is set as a <strong>Rest Day</strong>. Uncheck "Mark as Rest Day" above to add exercises.</div>`;
+        addBtn.classList.add("hidden");
+      } else {
+        addBtn.classList.remove("hidden");
+        exList.innerHTML = day.exercises.map((ex, i) => `
+          <div class="editor-ex-card">
+            <div class="editor-ex-inputs">
+              <input type="text" data-ef="name" data-ei="${i}" value="${esc(ex.name)}" class="input" style="min-height:38px; padding:6px 10px; background:#fff;" placeholder="Exercise name" />
+              <input type="text" data-ef="rx" data-ei="${i}" value="${esc(ex.rx)}" class="input" style="min-height:38px; padding:6px 10px; background:#fff;" placeholder="Sets×Reps" />
+              <input type="text" data-ef="muscle" data-ei="${i}" value="${esc(ex.muscle)}" class="input" style="min-height:38px; padding:6px 10px; background:#fff;" placeholder="Muscle tag" />
+            </div>
+            <div class="editor-ex-controls">
+              <span style="font-size:11px; color:var(--muted); font-weight:700;">Exercise ${i + 1}</span>
+              <div style="display:flex; gap:4px;">
+                <button type="button" data-emove="up" data-ei="${i}" class="btn btn-sm btn-outline" ${i === 0 ? "disabled" : ""}>↑</button>
+                <button type="button" data-emove="down" data-ei="${i}" class="btn btn-sm btn-outline" ${i === day.exercises.length - 1 ? "disabled" : ""}>↓</button>
+                <button type="button" data-edel="${i}" class="btn btn-sm btn-danger-outline">Delete</button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+
+        exList.querySelectorAll("[data-ef]").forEach(inp => inp.addEventListener("input", () => {
+          day.exercises[parseInt(inp.getAttribute("data-ei"), 10)][inp.getAttribute("data-ef")] = inp.value;
+        }));
+
+        exList.querySelectorAll("[data-emove]").forEach(btn => btn.addEventListener("click", () => {
+          const i = parseInt(btn.getAttribute("data-ei"), 10);
+          const dir = btn.getAttribute("data-emove") === "up" ? -1 : 1;
+          const target = i + dir;
+          if (target >= 0 && target < day.exercises.length) {
+            [day.exercises[i], day.exercises[target]] = [day.exercises[target], day.exercises[i]];
+            renderCoachEditor();
+          }
+        }));
+
+        exList.querySelectorAll("[data-edel]").forEach(btn => btn.addEventListener("click", () => {
+          day.exercises.splice(parseInt(btn.getAttribute("data-edel"), 10), 1);
+          renderCoachEditor();
+        }));
+      }
+
+      renderTemplatesList();
+    }
+
+    function renderTemplatesList() {
+      const list = getTemplates();
+      const el = document.getElementById("templatesList");
+      if (!list.length) {
+        el.innerHTML = `<div style="font-size:12px; color:var(--muted);">No saved templates yet. Save your current schedule above to reuse it anytime.</div>`;
+        return;
+      }
+      el.innerHTML = list.map((t, idx) => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm);">
+          <div>
+            <div style="font-weight:700; font-size:13px;">${esc(t.name)}</div>
+            <div style="font-size:11px; color:var(--muted);">Saved ${esc(t.savedAt)}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" data-tload="${idx}" class="btn btn-sm btn-soft">Load</button>
+            <button type="button" data-tdel="${idx}" class="btn btn-sm btn-danger-outline">Delete</button>
+          </div>
+        </div>
+      `).join("");
+
+      el.querySelectorAll("[data-tload]").forEach(b => b.addEventListener("click", () => {
+        const t = getTemplates()[parseInt(b.getAttribute("data-tload"), 10)];
+        if (t && t.program) {
+          editorProgram = clone(t.program);
+          renderCoachEditor();
+          showToast(`Loaded "${t.name}"`);
+        }
+      }));
+
+      el.querySelectorAll("[data-tdel]").forEach(b => b.addEventListener("click", () => {
+        const arr = getTemplates();
+        arr.splice(parseInt(b.getAttribute("data-tdel"), 10), 1);
+        saveTemplates(arr);
+        renderTemplatesList();
+        showToast("Template deleted.");
+      }));
+    }
+
+    // =========================================================================
+    // PAST CHECK-INS HISTORY MODAL
+    // =========================================================================
+    function renderHistoryModal() {
+      const list = getHistory();
+      const el = document.getElementById("historyList");
+      if (!list.length) {
+        el.innerHTML = `<div class="skipped-card">No past check-ins saved on this device yet. Submit a weekly check-in to see it here!</div>`;
+        return;
+      }
+      el.innerHTML = list.map((item, idx) => `
+        <div class="history-item">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <div style="font-weight:700; font-size:14px;">Week ${item.week} — ${esc(item.clientName)}${item.weekLabel ? ` (${esc(item.weekLabel)})` : ""}</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">${esc(item.date)} • Sessions: ${esc(item.sessions)} • Avg RPE: ${esc(item.avgRpe)}/10</div>
+            </div>
+            <button type="button" data-hdel="${idx}" class="btn btn-sm btn-danger-outline">Delete</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" data-hcopy="${idx}" class="btn btn-sm btn-soft">📋 Copy WhatsApp Summary</button>
+          </div>
+        </div>
+      `).join("");
+
+      el.querySelectorAll("[data-hcopy]").forEach(b => b.addEventListener("click", () => {
+        const item = getHistory()[parseInt(b.getAttribute("data-hcopy"), 10)];
+        if (item) copyText(item.whatsappText, `Week ${item.week} summary copied!`);
+      }));
+
+      el.querySelectorAll("[data-hdel]").forEach(b => b.addEventListener("click", () => {
+        const arr = getHistory();
+        arr.splice(parseInt(b.getAttribute("data-hdel"), 10), 1);
+        saveHistory(arr);
+        renderHistoryModal();
+        showToast("Entry removed.");
+      }));
+    }
+
+    // =========================================================================
+    // INITIALIZATION & EVENT BINDING
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      // Load program: URL hash overrides saved program
+      const fromHash = decodeProgramHash();
+      if (fromHash) {
+        program = fromHash;
+        saveProgram();
+      } else {
+        try {
+          const savedProg = JSON.parse(localStorage.getItem(KEYS.PROGRAM) || "null");
+          if (savedProg && Array.isArray(savedProg.days) && savedProg.days.length === 7) program = savedProg;
+        } catch (e) {}
+      }
+
+      loadWeekDraft(program.defaultWeek || 1, "");
+
+      renderWeekCopy();
+      syncFormInputsFromState();
+      renderAttendance();
+      renderOptionGrids();
+      renderDayTabs();
+      renderActiveDay();
+      updateProgress();
+
+      // Bind text fields
+      [
+        ["clientName", "clientName"],
+        ["weekLabelInput", "weekLabel"],
+        ["missedNote", "missedNote"],
+        ["jointPainDetails", "jointPainDetails"],
+        ["favExercise", "favExercise"],
+        ["awkExercise", "awkExercise"],
+        ["nextWeekRequests", "nextWeekRequests"]
+      ].forEach(([id, key]) => {
+        document.getElementById(id).addEventListener("input", e => {
+          state[key] = e.target.value;
+          updateProgress();
+          saveWeekDraft();
+        });
+      });
+
+      // Week Number switch (loads that week's separate draft!)
+      document.getElementById("weekNumberInput").addEventListener("change", e => {
+        const nextW = Math.max(1, parseInt(e.target.value, 10) || 1);
+        const keepName = state.clientName;
+        saveWeekDraft();
+        loadWeekDraft(nextW, keepName);
+        renderWeekCopy();
+        syncFormInputsFromState();
+        renderAttendance();
+        renderOptionGrids();
+        renderDayTabs();
+        renderActiveDay();
+        updateProgress();
+        showToast(`Switched to Week ${nextW}`);
+      });
+
+      // Day nav & quick-fill
+      document.getElementById("prevDayBtn").addEventListener("click", () => {
+        const td = getTrainingDays();
+        const i = td.findIndex(d => d.key === state.activeDayKey);
+        if (i > 0) {
+          state.activeDayKey = td[i - 1].key;
+          renderDayTabs(); renderActiveDay(); saveWeekDraft();
+        }
+      });
+
+      document.getElementById("nextDayBtn").addEventListener("click", () => {
+        const td = getTrainingDays();
+        const i = td.findIndex(d => d.key === state.activeDayKey);
+        if (i < td.length - 1) {
+          state.activeDayKey = td[i + 1].key;
+          renderDayTabs(); renderActiveDay();
+          document.getElementById("sec-exercises").scrollIntoView({ behavior: "smooth", block: "start" });
+          saveWeekDraft();
+        }
+      });
+
+      document.getElementById("quickFillBtn").addEventListener("click", () => {
+        const arr = state.logs[state.activeDayKey] || [];
+        arr.forEach(ex => {
+          if (!ex.volume) ex.volume = "Hit all sets/reps";
+          if (!ex.comfort) ex.comfort = "Felt natural";
+          if (!ex.pain) ex.pain = "None / normal burn";
+        });
+        renderActiveDay(); renderDayTabs(); updateProgress(); saveWeekDraft();
+        showToast("Remaining exercises filled!");
+      });
+
+      // Form Submit & Validation
+      document.getElementById("checkinForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const banner = document.getElementById("validationBanner");
+        const txt = document.getElementById("validationText");
+        let err = "";
+        let target = null;
+
+        if (!state.clientName.trim()) {
+          err = "Please enter your name in Section 1."; target = document.getElementById("sec-identity");
+        } else if (!state.duration) {
+          err = "Please select your average workout duration in Section 1."; target = document.getElementById("sec-duration");
+        } else if (!state.difficulty || !state.energy || !state.confidence) {
+          err = "Please complete all three 1–5 rating scales in Section 2."; target = document.getElementById("sec-difficulty");
+        } else if (state.weekNumber > 1 && !state.vsLastWeek) {
+          err = "Please answer 'Compared to Last Week' in Section 2."; target = document.getElementById("sec-vsLastWeek");
+        } else {
+          const td = getTrainingDays();
+          for (const d of td) {
+            if (!state.attendance[d.key]) continue;
+            const badIdx = state.logs[d.key].findIndex(ex => !ex.volume || !ex.comfort || !ex.pain);
+            if (badIdx !== -1) {
+              state.activeDayKey = d.key;
+              renderDayTabs(); renderActiveDay();
+              err = `Please complete Volume, Comfort, and Discomfort Check for ${d.full} — ${d.exercises[badIdx].name}.`;
+              target = document.getElementById(`ex-${d.key}-${badIdx}`);
+              break;
+            }
+          }
+        }
+
+        if (!err) {
+          if (!state.soreness) { err = "Please select your muscle soreness level in Section 4."; target = document.getElementById("sec-soreness"); }
+          else if (!state.jointPain) { err = "Please answer the joint pain check in Section 4."; target = document.getElementById("sec-jointPain"); }
+          else if (!state.sleep) { err = "Please select your sleep & daily stress level in Section 4."; target = document.getElementById("sec-sleep"); }
+        }
+
+        if (err) {
+          txt.textContent = err;
+          banner.classList.remove("hidden");
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+
+        banner.classList.add("hidden");
+        buildSummaryAndSave();
+        document.getElementById("formView").classList.add("hidden");
+        document.getElementById("summaryView").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Summary buttons
+      document.getElementById("copyWhatsappBtn").addEventListener("click", () => copyText(latestWhatsappText, "WhatsApp summary copied!"));
+      document.getElementById("printBtn").addEventListener("click", () => window.print());
+      document.getElementById("editResponsesBtn").addEventListener("click", () => {
+        document.getElementById("summaryView").classList.add("hidden");
+        document.getElementById("formView").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      document.getElementById("startNextWeekBtn").addEventListener("click", () => {
+        const nextW = state.weekNumber + 1;
+        const keepName = state.clientName;
+        loadWeekDraft(nextW, keepName);
+        renderWeekCopy();
+        syncFormInputsFromState();
+        renderAttendance();
+        renderOptionGrids();
+        renderDayTabs();
+        renderActiveDay();
+        updateProgress();
+        document.getElementById("summaryView").classList.add("hidden");
+        document.getElementById("formView").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        showToast(`Started Week ${nextW} Check-In!`);
+      });
+
+      document.getElementById("triageToggleBtn").addEventListener("click", () => {
+        const body = document.getElementById("triageBody");
+        const isHidden = body.classList.toggle("hidden");
+        document.getElementById("triageArrow").textContent = isHidden ? "▸" : "▾";
+        document.getElementById("triageToggleBtn").setAttribute("aria-expanded", String(!isHidden));
+      });
+
+      // Coach Editor Modal Events
+      const coachModal = document.getElementById("coachModal");
+      document.getElementById("openCoachBtn").addEventListener("click", () => {
+        editorProgram = clone(program);
+        editorDayIdx = 0;
+        renderCoachEditor();
+        coachModal.classList.remove("hidden");
+      });
+      document.getElementById("closeCoachModal").addEventListener("click", () => coachModal.classList.add("hidden"));
+
+      document.querySelectorAll("[data-ctab]").forEach(tab => tab.addEventListener("click", () => {
+        const target = tab.getAttribute("data-ctab");
+        document.querySelectorAll("[data-ctab]").forEach(t => t.classList.toggle("active", t === tab));
+        ["settings", "days", "templates"].forEach(id => {
+          document.getElementById(`ctab-${id}`).classList.toggle("hidden", id !== target);
+        });
+      }));
+
+      document.getElementById("cfgCoachName").addEventListener("input", e => editorProgram.coachName = e.target.value);
+      document.getElementById("cfgDefaultWeek").addEventListener("input", e => editorProgram.defaultWeek = Math.max(1, parseInt(e.target.value, 10) || 1));
+      document.getElementById("cfgWeeklyNote").addEventListener("input", e => editorProgram.weeklyNote = e.target.value);
+
+      document.getElementById("editorIsRestCheck").addEventListener("change", e => {
+        editorProgram.days[editorDayIdx].isRest = e.target.checked;
+        if (e.target.checked) editorProgram.days[editorDayIdx].focus = "Rest Day";
+        renderCoachEditor();
+      });
+
+      document.getElementById("editorDayFocus").addEventListener("input", e => {
+        editorProgram.days[editorDayIdx].focus = e.target.value;
+      });
+
+      document.getElementById("editorCopyDayBtn").addEventListener("click", () => {
+        const targetIdx = parseInt(document.getElementById("editorCopyTarget").value, 10);
+        const src = editorProgram.days[editorDayIdx];
+        editorProgram.days[targetIdx].isRest = src.isRest;
+        editorProgram.days[targetIdx].focus = src.focus;
+        editorProgram.days[targetIdx].exercises = clone(src.exercises);
+        renderCoachEditor();
+        showToast(`Copied ${src.short} to ${editorProgram.days[targetIdx].short}!`);
+      });
+
+      document.getElementById("addExerciseBtn").addEventListener("click", () => {
+        editorProgram.days[editorDayIdx].exercises.push({ name: "New Exercise", rx: "3×10", muscle: "" });
+        renderCoachEditor();
+      });
+
+      document.getElementById("saveTemplateBtn").addEventListener("click", () => {
+        const nameInp = document.getElementById("templateNameInput");
+        const name = nameInp.value.trim();
+        if (!name) { showToast("Enter a template name first."); return; }
+        const list = getTemplates();
+        list.unshift({ name, savedAt: new Date().toLocaleDateString(), program: clone(editorProgram) });
+        saveTemplates(list);
+        nameInp.value = "";
+        renderTemplatesList();
+        showToast(`Saved template "${name}"`);
+      });
+
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        copyText(JSON.stringify(editorProgram, null, 2), "Program JSON copied to clipboard!");
+      });
+
+      document.getElementById("toggleImportBtn").addEventListener("click", () => {
+        document.getElementById("importJsonBox").classList.toggle("hidden");
+      });
+
+      document.getElementById("confirmImportBtn").addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse(document.getElementById("importJsonText").value);
+          if (!parsed || !Array.isArray(parsed.days) || parsed.days.length !== 7) throw new Error();
+          editorProgram = parsed;
+          document.getElementById("importJsonText").value = "";
+          document.getElementById("importJsonBox").classList.add("hidden");
+          renderCoachEditor();
+          showToast("Program JSON imported!");
+        } catch (e) {
+          showToast("Invalid JSON format.");
+        }
+      });
+
+      document.getElementById("resetDefaultProgBtn").addEventListener("click", () => {
+        editorProgram = clone(DEFAULT_PROGRAM);
+        renderCoachEditor();
+        showToast("Reset to default 6-day split.");
+      });
+
+      function applyEditorToApp() {
+        program = clone(editorProgram);
+        saveProgram();
+        const keepName = state.clientName;
+        if (program.defaultWeek !== state.weekNumber) {
+          loadWeekDraft(program.defaultWeek, keepName);
+        } else {
+          syncStateLogsToProgram();
+        }
+        renderWeekCopy();
+        syncFormInputsFromState();
+        renderAttendance();
+        renderOptionGrids();
+        renderDayTabs();
+        renderActiveDay();
+        updateProgress();
+        saveWeekDraft();
+      }
+
+      document.getElementById("applyCoachBtn").addEventListener("click", () => {
+        applyEditorToApp();
+        coachModal.classList.add("hidden");
+        showToast("Program applied to form!");
+      });
+
+      document.getElementById("copyClientLinkBtn").addEventListener("click", () => {
+        applyEditorToApp();
+        const hash = encodeProgramHash(program);
+        const url = `${window.location.origin}${window.location.pathname}${hash}`;
+        window.history.replaceState({}, "", url);
+        copyText(url, `Week ${program.defaultWeek} client link copied!`);
+      });
+
+      // History Modal Events
+      const historyModal = document.getElementById("historyModal");
+      document.getElementById("openHistoryBtn").addEventListener("click", () => {
+        renderHistoryModal();
+        historyModal.classList.remove("hidden");
+      });
+      document.getElementById("closeHistoryModal").addEventListener("click", () => historyModal.classList.add("hidden"));
+    });
+  </script>
+</body>
+</html>
